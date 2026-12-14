@@ -173,7 +173,7 @@
 //}
 //let note="Swift reads clearly"
 //print(note.wordCount)
-//runBankingApp()
+runBankingApp()
 
 
 
@@ -559,4 +559,156 @@
 
 
 
+//Extension
+//import Foundation
+//extension String{
+//    var trimmed:String{
+//        trimmingCharacters(in: .whitespacesAndNewlines)
+//    }
+//    
+//    var isBlank:Bool{
+//        trimmed.isEmpty
+//    }
+//}
+//
+//let message="   Swift is fun   "
+//print(message.trimmed)
+//print("   ".isBlank)
 
+
+// Extending Int and Array
+
+//extension Int {
+//    var isEven: Bool { self % 2 == 0 }
+//
+//    func squared() -> Int {
+//        self * self
+//    }
+//}
+//
+//print(8.isEven)       // true
+//print(5.squared())    // 25
+//
+//
+//extension Array where Element == Int {
+//    var total: Int {
+//        reduce(0, +)
+//    }
+//}
+//
+//print([2, 4, 6].total) // 12
+
+
+// Define and throw a custom error- 6.1
+//enum BankError: Error {
+//    case invalidAmount
+//    case insufficientFunds
+//}
+//
+//struct Wallet {
+//
+//    var balance: Double
+//
+//    mutating func withdraw(_ amount: Double) throws {
+//
+//        guard amount > 0 else {
+//            throw BankError.invalidAmount
+//        }
+//
+//        guard amount <= balance else {
+//            throw BankError.insufficientFunds
+//        }
+//
+//        balance -= amount
+//    }
+//}
+//
+//var wallet = Wallet(balance: 1000)
+//
+//do {
+//    try wallet.withdraw(300)
+//    print("Remaining: \(wallet.balance)")
+//
+//} catch BankError.invalidAmount {
+//    print("Enter an amount greater than zero")
+//
+//} catch BankError.insufficientFunds {
+//    print("Not enough balance")
+//
+//} catch {
+//    print("Unexpected error: \(error)")
+//}
+
+
+//6.2
+//import Foundation
+//func parseAge(_ text: String) throws -> Int {
+//    guard let age = Int(text), age >= 0 else {
+//        throw NSError(domain: "Age", code: 1)
+//    }
+//    return age
+//}
+//
+//let maybeAge = try? parseAge("twenty")
+//print(maybeAge)
+
+
+//7.1
+//class FileSession {
+//    let filename: String
+//
+//    init(filename: String) {
+//        self.filename = filename
+//        print("Opened \(filename)")
+//    }
+//
+//    deinit {
+//        print("Closed \(filename)")
+//    }
+//}
+//
+//var session: FileSession? = FileSession(filename: "notes.txt")
+//session = nil
+
+
+
+//7.2
+//class Person {
+//    var apartment: Apartment?
+//}
+//
+//class Apartment {
+//    weak var tenant: Person?
+//}
+//
+//var person: Person? = Person()
+//var apartment: Apartment? = Apartment()
+//
+//person?.apartment = apartment
+//apartment?.tenant = person
+//
+//person = nil
+//apartment = nil
+
+
+//copy on write - 8
+//var firstNames = ["Ava", "Noah"]
+//var secondNames = firstNames
+//
+//secondNames.append("Mia")
+//
+//print(firstNames)
+//print(secondNames)
+
+
+//a let class reference
+//class Profile {
+//    var city: String
+//
+//    init(city: String) {
+//        self.city = city
+//    }
+//}
+//
+//let profile = Profile(city: "Pune")
+//profile.city = "Bengaluru"
