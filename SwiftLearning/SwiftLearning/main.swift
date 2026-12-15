@@ -173,7 +173,7 @@
 //}
 //let note="Swift reads clearly"
 //print(note.wordCount)
-runBankingApp()
+//runBankingApp()
 
 
 
@@ -712,3 +712,145 @@ runBankingApp()
 //
 //let profile = Profile(city: "Pune")
 //profile.city = "Bengaluru"
+
+
+//DAY -03
+
+//functinal +OOP language
+
+// closure
+//let numbers=[3,-1,5,2]
+//func closureSortDesc(first:Int,second:Int)->Bool{return first>second}
+//let sortedArray=numbers.sorted(by:closureSortDesc) // 1st option
+
+
+// let sortedArray=numbers.sorted(by:{first,second in return first>second}) // second
+
+//print(sortedArray)
+//
+//let array2=[4,-5,2,42]
+//let sortedArray2=numbers.sorted(by:{$0>$1})
+//
+//print(sortedArray2) //option 3
+//
+//let multiplied=sortedArray2.map({$0*2})
+//print(multiplied)
+
+//function
+//func sum(_ name:String, age:Int=10)->(firstName:String,age1:Int){
+//    return(name,age)
+//}
+//let result=sum(name:"anusha")
+//print(result)
+
+
+//struct Student{
+//    var name:String
+//    var marks:Int
+//}
+//let students=[Student(name:"anusha",marks:99),Student(name:"anuradha",marks:98),Student(name:"anagha",marks:100)]
+//
+//let sortedStudents=students.sorted(by:{$0.marks<$1.marks})
+//print(students)
+//print("sorted student:")
+//print(sortedStudents)
+
+
+//for i in 1...5{
+//    for j in  1...i{
+//        print("*",terminator: " ")
+//    }
+//    print()
+//}
+
+//
+//var names:[String]=["Amit","Rahul","Priyanka"]//mutable
+//names.append("Ram")
+//names.insert("Pariwesh",at:3)
+//names[1]="rahim"
+//print(names)
+//
+////names.remove(at:2)
+//print(names)
+//
+//for name in names{
+//    print(name.count)
+//}
+
+//set
+//var numbers:Set<Int>=[1,4,5,6,7,4]
+//
+////add new ele
+//numbers.insert(34)
+////remove an ele
+//
+//let result=numbers.remove(4)
+//print(result!)
+//print(numbers)
+//print(numbers.contains(4))
+
+
+//dICTONARY-> MAPS
+//var students=["rahul":84,"ram":67]
+//print(students)
+//print(students["rahul"]!)
+////add new ele
+//students["priyanka"]=88
+//print(students)
+//students.removeValue(forKey: "priyanka")
+//print(students)
+//
+//struct Subject{
+//    var name:String
+//    var marks:Int
+//}
+//
+//var students:[[Subject]]=[
+//    [Subject(name:"Math",marks:90),
+//     Subject(name:"Physics",marks:80),
+//     Subject(name:"Chemistry",marks:99)],
+//  
+//]
+//print(students)
+
+
+//struct Student{
+//    var name:String
+//    var subjects:[String:Int]
+//}
+//
+//let student1=Student(name: "Anusha", subjects: ["maths":94,"physiscs":96,"chemistry":98])
+//
+//let student2=Student(name: "Manu", subjects: ["maths":96,"physiscs":86,"chemistry":98])
+//func calculateTotal(_ students: [Student]) -> [String: Int] {
+//
+//    var result: [String: Int] = [:]
+//
+//    for student in students {
+//        let total = student.subjects.values.reduce(0, +)
+//        result[student.name] = total
+//    }
+//
+//    return result
+//}
+//let students = [student1, student2]
+//
+//let totalMarks = calculateTotal(students)
+//
+//print(totalMarks)
+
+
+//
+class Animal{
+    func speak(){
+        print(".....")
+    }
+}
+
+class Dog:Animal{
+    override func speak(){
+        print("woof")
+    }
+}
+
+let animal:Animal=Dog()

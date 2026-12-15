@@ -5,174 +5,256 @@
 //  Created by Apple on 11/12/26.
 //
 
+
 import Foundation
+
 // 1. Custom banking errors
+
 enum BankingError: Error {
-case accountNotFound
-case invalidAmount
-case insufficientBalance
-case accountAlreadyExists
-case sameAccountTransfer
+    case accountNotFound
+    case invalidAmount
+    case insufficientBalance
+    case accountAlreadyExists
+    case sameAccountTransfer
 }
+
 // 2. Protocol describing account behavior
+
 protocol AccountOperations {
-func deposit(_ amount: Double) throws
-func withdraw(_ amount: Double) throws
-func displayDetails()
+    func deposit(_ amount: Double) throws
+    func withdraw(_ amount: Double) throws
+    func displayDetails()
 }
+
 // 3. Account class
+
 class BankAccount: AccountOperations {
-let accountNumber: Int
-let accountHolder: String
-private(set) var balance: Double
-init(accountNumber: Int, accountHolder: String, balance: Double) {
-self.accountNumber = accountNumber
-self.accountHolder = accountHolder
-self.balance = balance
+
+    let accountNumber: Int
+    let accountHolder: String
+    let address: String
+
+    private(set) var balance: Double
+
+    init(accountNumber: Int, accountHolder: String,
+         address: String, balance: Double) {
+
+        self.accountNumber = accountNumber
+        self.accountHolder = accountHolder
+        self.address = address
+        self.balance = balance
+    }
+
+    func deposit(_ amount: Double) throws {
+
+        guard amount > 0 else {
+            throw BankingError.invalidAmount
+        }
+
+        balance += amount
+    }
+
+    func withdraw(_ amount: Double) throws {
+
+        guard amount > 0 else {
+            throw BankingError.invalidAmount
+        }
+
+        guard amount <= balance else {
+            throw BankingError.insufficientBalance
+        }
+
+        balance -= amount
+    }
+
+    func displayDetails() {
+
+        print("--------------------------------")
+        print("Account Number : \(accountNumber)")
+        print("Account Holder : \(accountHolder)")
+        print("Address        : \(address)")
+        print("Balance        : \(balance.currency)")
+        print("--------------------------------")
+    }
+
+    deinit {
+        print("Account \(accountNumber) released from memory")
+    }
 }
-func deposit(_ amount: Double) throws {
-guard amount > 0 else {
-throw BankingError.invalidAmount
-}
-balance += amount
-}
-func withdraw(_ amount: Double) throws {
-guard amount > 0 else {
-throw BankingError.invalidAmount
-}
-guard amount <= balance else {
-throw BankingError.insufficientBalance
-}
-balance -= amount
-}
-func displayDetails() {
-//print(&quot;--------------------------------quot;)
-print("Account Number : \(accountNumber)")
-print("Account Holder : \(accountHolder)")
-print("Balance : \(balance.currency)")
-print("--------------------------------")
-}
-deinit {
-print("Account \(accountNumber) released from memory")
-}
-}
+
 // 4. Extension for currency formatting
+
 extension Double {
-var currency: String {
-String(format: "₹%", self)
+
+    var currency: String {
+        String(format: "₹%.2f", self)
+    }
 }
-}
+
 // 5. Account manager
+
 class AccountManager {
+
     private var accounts: [Int: BankAccount] = [:]
+
     func createAccount(name: String, accountNumber: Int,
-    initialDeposit: Double) throws {
-    guard accounts[accountNumber] == nil else {
-    throw BankingError.accountAlreadyExists
+                       address: String, initialDeposit: Double) throws {
+
+        guard accounts[accountNumber] == nil else {
+            throw BankingError.accountAlreadyExists
+        }
+
+        guard initialDeposit >= 0 else {
+            throw BankingError.invalidAmount
+        }
+
+        let account = BankAccount(
+            accountNumber: accountNumber,
+            accountHolder: name,
+            address: address,
+            balance: initialDeposit
+        )
+
+        accounts[accountNumber] = account
+
+        print("Account created successfully!")
     }
-    guard initialDeposit >= 0 else {
-    throw BankingError.invalidAmount
-    }
-    let account = BankAccount(
-    accountNumber: accountNumber,
-    accountHolder: name,
-    balance: initialDeposit
-    )
-    accounts[accountNumber] = account
-    print("Account created successfully!")
-    }
+
     func findAccount(_ accountNumber: Int) -> BankAccount? {
-    accounts[accountNumber]
+        accounts[accountNumber]
     }
+
     func depositMoney(accountNumber: Int, amount: Double) throws {
-    guard let account = findAccount(accountNumber) else {
-    throw BankingError.accountNotFound
+
+        guard let account = findAccount(accountNumber) else {
+            throw BankingError.accountNotFound
+        }
+
+        try account.deposit(amount)
+
+        print("Deposit successful! New balance: \(account.balance.currency)")
     }
-    try account.deposit(amount)
-    print("Deposit successful! New balance: \(account.balance.currency)")
-    }
+
     func withdrawMoney(accountNumber: Int, amount: Double) throws {
-    guard let account = findAccount(accountNumber) else {
-    throw BankingError.accountNotFound
+
+        guard let account = findAccount(accountNumber) else {
+            throw BankingError.accountNotFound
+        }
+
+        try account.withdraw(amount)
+
+        print("Withdrawal successful! Remaining balance: \(account.balance.currency)")
     }
-    try account.withdraw(amount)
-    print("Withdrawal successful! Remaining balance: \(account.balance.currency)")
-    }
+
     func transferMoney(from senderNumber: Int, to receiverNumber: Int,
-    amount: Double) throws {
-    guard senderNumber != receiverNumber else {
-    throw BankingError.sameAccountTransfer
+                       amount: Double) throws {
+
+        guard senderNumber != receiverNumber else {
+            throw BankingError.sameAccountTransfer
+        }
+
+        guard let sender = findAccount(senderNumber),
+              let receiver = findAccount(receiverNumber) else {
+            throw BankingError.accountNotFound
+        }
+
+        guard amount > 0 else {
+            throw BankingError.invalidAmount
+        }
+
+        guard sender.balance >= amount else {
+            throw BankingError.insufficientBalance
+        }
+
+        // Validate before changing either account.
+
+        try sender.withdraw(amount)
+        try receiver.deposit(amount)
+
+        print("Transfer successful!")
     }
-    guard let sender = findAccount(senderNumber),
-    let receiver = findAccount(receiverNumber) else {
-    throw BankingError.accountNotFound
-    }
-    guard amount > 0 else {
-    throw BankingError.invalidAmount
-    }
-    guard sender.balance >= amount else {
-    throw BankingError.insufficientBalance
-    }
-    // Validate before changing either account.
-    try sender.withdraw(amount)
-    try receiver.deposit(amount)
-    print("Transfer successful!")
-    }
+
     func displayAccount(_ accountNumber: Int) {
-    guard let account = findAccount(accountNumber) else {
-    print("Account not found!")
-    return
+
+        guard let account = findAccount(accountNumber) else {
+            print("Account not found!")
+            return
+        }
+
+        account.displayDetails()
     }
-    account.displayDetails()
-    }
+
     func displayAllAccounts() {
-    guard !accounts.isEmpty else {
-        print("No accounts available")
-        return
+
+        guard !accounts.isEmpty else {
+            print("No accounts available")
+            return
         }
-        print("\nACCOUNT NUMBER NAME BALANCE")
+
+        print("\nACCOUNT NUMBER | NAME | ADDRESS | BALANCE")
+
         for account in accounts.values.sorted(by: {
-        $0.accountNumber < $1.accountNumber
+            $0.accountNumber < $1.accountNumber
         }) {
-        print("\(account.accountNumber) \(account.accountHolder) \(account.balance.currency)")
+
+            print("\(account.accountNumber) | \(account.accountHolder) | \(account.address) | \(account.balance.currency)")
         }
-        }
-        }
-        // 6. Closure-based transaction wrapper
-        func performTransaction(
-        operation: () throws -> Void,
-        completion: (Bool) -> Void
-        ) {
-        do {
+    }
+}
+
+// 6. Closure-based transaction wrapper
+
+func performTransaction(
+    operation: () throws -> Void,
+    completion: (Bool) -> Void
+) {
+
+    do {
         try operation()
         completion(true)
-        } catch {
+
+    } catch {
         printError(error)
         completion(false)
-        }
-        }
-        // 7. Convert errors into readable messages
-        func printError(_ error: Error) {
-        switch error {
-        case BankingError.accountNotFound:
+    }
+}
+
+// 7. Convert errors into readable messages
+
+func printError(_ error: Error) {
+
+    switch error {
+
+    case BankingError.accountNotFound:
         print("Error: Account not found!")
-        case BankingError.invalidAmount:
+
+    case BankingError.invalidAmount:
         print("Error: Invalid amount!")
-        case BankingError.insufficientBalance:
+
+    case BankingError.insufficientBalance:
         print("Error: Insufficient balance!")
-        case BankingError.accountAlreadyExists:
+
+    case BankingError.accountAlreadyExists:
         print("Error: Account already exists!")
-        case BankingError.sameAccountTransfer:
+
+    case BankingError.sameAccountTransfer:
         print("Error: Cannot transfer to the same account!")
-        default:
+
+    default:
         print("Unexpected error!")
-        }
-        }
-        // 8. Main menu
+    }
+}
+
+// 8. Main menu
+
 func runBankingApp() {
+
     let bank = AccountManager()
+
     var isRunning = true
+
     while isRunning {
+
         print("""
 
         ===== BANKING MANAGEMENT SYSTEM =====
@@ -186,100 +268,180 @@ func runBankingApp() {
         7. Exit
 
         """)
+
         print("Enter your choice:")
+
         guard let choice = readLine(),
               let option = Int(choice) else {
+
             print("Invalid menu choice!")
             continue
         }
+
         switch option {
+
         case 1:
+
             print("Enter account holder name:")
-            let name = readLine()
+            guard let name = readLine(), !name.trimmingCharacters(in: .whitespaces).isEmpty else {
+                print("Invalid name!")
+                continue
+            }
+
             print("Enter account number:")
-            guard let number = Int(readLine()!) else {
+            guard let number = Int(readLine() ?? "") else {
                 print("Invalid account number!")
                 continue
             }
+
+            print("Enter address:")
+            guard let address = readLine(), !address.trimmingCharacters(in: .whitespaces).isEmpty else {
+                print("Invalid address!")
+                continue
+            }
+
             print("Enter initial deposit:")
-            guard let amount = Double(readLine()!) else {
+            guard let amount = Double(readLine() ?? "") else {
                 print("Invalid amount!")
                 continue
             }
+
             performTransaction(operation: {
-                try bank.createAccount(name: name!,
-                                       accountNumber: number,
-                                       initialDeposit: amount)
+
+                try bank.createAccount(
+                    name: name,
+                    accountNumber: number,
+                    address: address,
+                    initialDeposit: amount
+                )
+
             }, completion: { success in
-                if success { print("Welcome,\(name)") }
+
+                if success {
+                    print("Welcome, \(name)!")
+                }
             })
+
         case 2:
+
             print("Enter account number:")
-            if let number = Int(readLine()!) {
+
+            if let number = Int(readLine() ?? "") {
                 bank.displayAccount(number)
             } else {
                 print("Invalid account number!")
             }
+
         case 3:
+
             print("Enter account number:")
-            guard let number = Int(readLine()! ) else {
+
+            guard let number = Int(readLine() ?? "") else {
                 print("Invalid account number!")
                 continue
             }
+
             print("Enter deposit amount:")
-            guard let amount = Double(readLine()!) else {
+
+            guard let amount = Double(readLine() ?? "") else {
                 print("Invalid amount!")
                 continue
             }
+
             performTransaction(operation: {
-                try bank.depositMoney(accountNumber: number, amount: amount)
+
+                try bank.depositMoney(
+                    accountNumber: number,
+                    amount: amount
+                )
+
             }, completion: { success in
-                if success { print("Transaction completed.") }
+
+                if success {
+                    print("Transaction completed.")
+                }
             })
+
         case 4:
+
             print("Enter account number:")
-            guard let number = Int(readLine()!) else {
+
+            guard let number = Int(readLine() ?? "") else {
                 print("Invalid account number!")
                 continue
             }
+
             print("Enter withdrawal amount:")
-            guard let amount = Double(readLine()!) else {
+
+            guard let amount = Double(readLine() ?? "") else {
                 print("Invalid amount!")
                 continue
             }
+
             performTransaction(operation: {
-                try bank.withdrawMoney(accountNumber: number, amount: amount)
+
+                try bank.withdrawMoney(
+                    accountNumber: number,
+                    amount: amount
+                )
+
             }, completion: { success in
-                if success { print("Transaction completed.") }
+
+                if success {
+                    print("Transaction completed.")
+                }
             })
+
         case 5:
+
             print("Enter sender account number:")
-            
-            guard let sender = Int(readLine()!) else {
+
+            guard let sender = Int(readLine() ?? "") else {
                 print("Invalid account number!")
                 continue
             }
+
             print("Enter receiver account number:")
-            guard let receiver = Int(readLine()!) else {
+
+            guard let receiver = Int(readLine() ?? "") else {
                 print("Invalid account number!")
                 continue
             }
+
             print("Enter transfer amount:")
-            guard let amount = Double(readLine()!) else {
+
+            guard let amount = Double(readLine() ?? "") else {
                 print("Invalid amount!")
                 continue
             }
+
             performTransaction(operation: {
-                try bank.transferMoney(from: sender, to: receiver, amount: amount)
+
+                try bank.transferMoney(
+                    from: sender,
+                    to: receiver,
+                    amount: amount
+                )
+
             }, completion: { success in
-                if success { print("Money transferred successfully!") }
+
+                if success {
+                    print("Money transferred successfully!")
+                }
             })
+
         case 6:
+
             bank.displayAllAccounts()
+
         case 7:
+
             isRunning = false
+
             print("Thank you for using our banking application!")
+
         default:
+
             print("Invalid choice!")
         }
     }
