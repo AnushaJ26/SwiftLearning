@@ -16,6 +16,7 @@ enum BankingError: Error {
     case insufficientBalance
     case accountAlreadyExists
     case sameAccountTransfer
+    case minimumBalanceRequired
 }
 
 // 2. Protocol describing account behavior
@@ -85,7 +86,10 @@ class BankAccount: AccountOperations {
     }
 }
 // Savings Account
+// Savings Account
 class SavingsAccount: BankAccount {
+
+    let minimumBalance: Double = 1000
 
     init(accountNumber: Int, accountHolder: String,
          address: String, balance: Double) {
@@ -97,6 +101,20 @@ class SavingsAccount: BankAccount {
             balance: balance,
             accountType: .SAVING
         )
+    }
+
+    // withdrawal method
+    override func withdraw(_ amount: Double) throws {
+
+        guard amount > 0 else {
+            throw BankingError.invalidAmount
+        }
+
+        guard balance - amount >= minimumBalance else {
+            throw BankingError.minimumBalanceRequired
+        }
+
+        try super.withdraw(amount)
     }
 }
 
@@ -288,6 +306,9 @@ func printError(_ error: Error) {
 
     case BankingError.sameAccountTransfer:
         print("Error: Cannot transfer to the same account!")
+        
+    case BankingError.minimumBalanceRequired:
+        print("Error: Minimum balance of ₹1000 must be maintained!")
 
     default:
         print("Unexpected error!")
