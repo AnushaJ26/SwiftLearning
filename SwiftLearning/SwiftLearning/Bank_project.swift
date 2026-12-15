@@ -33,16 +33,18 @@ class BankAccount: AccountOperations {
     let accountNumber: Int
     let accountHolder: String
     let address: String
-
+    let accountType: AccountType
     private(set) var balance: Double
 
     init(accountNumber: Int, accountHolder: String,
-         address: String, balance: Double) {
+         address: String, balance: Double,
+         accountType: AccountType) {
 
         self.accountNumber = accountNumber
         self.accountHolder = accountHolder
         self.address = address
         self.balance = balance
+        self.accountType = accountType
     }
 
     func deposit(_ amount: Double) throws {
@@ -75,10 +77,42 @@ class BankAccount: AccountOperations {
         print("Address        : \(address)")
         print("Balance        : \(balance.currency)")
         print("--------------------------------")
+        print("Account Type : \(accountType.rawValue)")
     }
 
     deinit {
         print("Account \(accountNumber) released from memory")
+    }
+}
+// Savings Account
+class SavingsAccount: BankAccount {
+
+    init(accountNumber: Int, accountHolder: String,
+         address: String, balance: Double) {
+
+        super.init(
+            accountNumber: accountNumber,
+            accountHolder: accountHolder,
+            address: address,
+            balance: balance,
+            accountType: .SAVING
+        )
+    }
+}
+
+// Current Account
+class CurrentAccount: BankAccount {
+
+    init(accountNumber: Int, accountHolder: String,
+         address: String, balance: Double) {
+
+        super.init(
+            accountNumber: accountNumber,
+            accountHolder: accountHolder,
+            address: address,
+            balance: balance,
+            accountType: .CURRENT
+        )
     }
 }
 
@@ -98,7 +132,8 @@ class AccountManager {
     private var accounts: [Int: BankAccount] = [:]
 
     func createAccount(name: String, accountNumber: Int,
-                       address: String, initialDeposit: Double) throws {
+                       address: String, initialDeposit: Double,
+                       accountType: AccountType) throws {
 
         guard accounts[accountNumber] == nil else {
             throw BankingError.accountAlreadyExists
@@ -108,12 +143,26 @@ class AccountManager {
             throw BankingError.invalidAmount
         }
 
-        let account = BankAccount(
-            accountNumber: accountNumber,
-            accountHolder: name,
-            address: address,
-            balance: initialDeposit
-        )
+        let account: BankAccount
+
+        switch accountType {
+
+        case .SAVING:
+            account = SavingsAccount(
+                accountNumber: accountNumber,
+                accountHolder: name,
+                address: address,
+                balance: initialDeposit
+            )
+
+        case .CURRENT:
+            account = CurrentAccount(
+                accountNumber: accountNumber,
+                accountHolder: name,
+                address: address,
+                balance: initialDeposit
+            )
+        }
 
         accounts[accountNumber] = account
 
@@ -305,6 +354,26 @@ func runBankingApp() {
                 print("Invalid amount!")
                 continue
             }
+            print("Select Account Type:")
+            print("1. Savings Account")
+            print("2. Current Account")
+
+            guard let typeChoice = Int(readLine() ?? "") else {
+                print("Invalid account type!")
+                continue
+            }
+
+            let accountType: AccountType
+
+            switch typeChoice {
+            case 1:
+                accountType = .SAVING
+            case 2:
+                accountType = .CURRENT
+            default:
+                print("Invalid account type!")
+                continue
+            }
 
             performTransaction(operation: {
 
@@ -312,7 +381,8 @@ func runBankingApp() {
                     name: name,
                     accountNumber: number,
                     address: address,
-                    initialDeposit: amount
+                    initialDeposit: amount,
+                    accountType: accountType
                 )
 
             }, completion: { success in

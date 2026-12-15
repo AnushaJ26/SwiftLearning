@@ -841,16 +841,18 @@
 
 
 //
-class Animal{
-    func speak(){
-        print(".....")
-    }
-}
+//class Animal{
+//    func speak(){
+//        print(".....")
+//    }
+//}
+//
+//class Dog:Animal{
+//    override func speak(){
+//        print("woof")
+//    }
+//}
+//
+//let animal:Animal=Dog()
 
-class Dog:Animal{
-    override func speak(){
-        print("woof")
-    }
-}
-
-let animal:Animal=Dog()
+runBankingApp()
