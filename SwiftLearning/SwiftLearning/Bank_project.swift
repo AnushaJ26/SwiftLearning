@@ -36,6 +36,7 @@ class BankAccount: AccountOperations {
     let address: String
     let accountType: AccountType
     private(set) var balance: Double
+    private(set) var transactions: [Transaction] = []
 
     init(accountNumber: Int, accountHolder: String,
          address: String, balance: Double,
@@ -55,6 +56,13 @@ class BankAccount: AccountOperations {
         }
 
         balance += amount
+
+        let transaction = Transaction(
+            type: .DEPOSIT,
+            amount: amount
+        )
+
+        transactions.append(transaction)
     }
 
     func withdraw(_ amount: Double) throws {
@@ -68,6 +76,13 @@ class BankAccount: AccountOperations {
         }
 
         balance -= amount
+
+        let transaction = Transaction(
+            type: .WITHDRAWAL,
+            amount: amount
+        )
+
+        transactions.append(transaction)
     }
 
     func displayDetails() {
@@ -79,6 +94,26 @@ class BankAccount: AccountOperations {
         print("Balance        : \(balance.currency)")
         print("--------------------------------")
         print("Account Type : \(accountType.rawValue)")
+    }
+    
+    func displayTransactionHistory() {
+
+        guard !transactions.isEmpty else {
+            print("No transactions available!")
+            return
+        }
+
+        print("\n========== TRANSACTION HISTORY ==========")
+
+        for transaction in transactions {
+
+            print("--------------------------------")
+            print("Transaction ID : \(transaction.id)")
+            print("Type           : \(transaction.type.rawValue)")
+            print("Amount         : \(transaction.amount.currency)")
+            print("Date           : \(transaction.date)")
+            print("--------------------------------")
+        }
     }
 
     deinit {
@@ -250,6 +285,16 @@ class AccountManager {
 
         account.displayDetails()
     }
+    
+    func displayTransactionHistory(_ accountNumber: Int) {
+
+        guard let account = findAccount(accountNumber) else {
+            print("Account not found!")
+            return
+        }
+
+        account.displayTransactionHistory()
+    }
 
     func displayAllAccounts() {
 
@@ -308,7 +353,7 @@ func printError(_ error: Error) {
         print("Error: Cannot transfer to the same account!")
         
     case BankingError.minimumBalanceRequired:
-        print("Error: Minimum balance of ₹1000 must be maintained!")
+        print("Error: Minimum balance of 1000 must be maintained!")
 
     default:
         print("Unexpected error!")
@@ -335,7 +380,8 @@ func runBankingApp() {
         4. Withdraw Money
         5. Transfer Money
         6. Display All Accounts
-        7. Exit
+        7. Display Transaction History
+        8. Exit
 
         """)
 
@@ -526,6 +572,17 @@ func runBankingApp() {
             bank.displayAllAccounts()
 
         case 7:
+
+            print("Enter account number:")
+
+            guard let number = Int(readLine() ?? "") else {
+                print("Invalid account number!")
+                continue
+            }
+
+            bank.displayTransactionHistory(number)
+
+        case 8:
 
             isRunning = false
 
