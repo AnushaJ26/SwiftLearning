@@ -103,7 +103,7 @@ class BankAccount: AccountOperations {
             return
         }
 
-        print("\n========== TRANSACTION HISTORY ==========")
+        print("\n TRANSACTION HISTORY ")
 
         for transaction in transactions {
 
@@ -365,6 +365,7 @@ func printError(_ error: Error) {
 func runBankingApp() {
 
     let bank = AccountManager()
+    let utils = CustomUtil()
 
     var isRunning = true
 
@@ -399,20 +400,17 @@ func runBankingApp() {
         case 1:
 
             print("Enter account holder name:")
-            guard let name = readLine(), !name.trimmingCharacters(in: .whitespaces).isEmpty else {
-                print("Invalid name!")
-                continue
-            }
+            let name : String = readLine()!
+            utils.validateInput(name)
 
             print("Enter account number:")
             guard let number = Int(readLine() ?? "") else {
-                print("Invalid account number!")
                 continue
             }
 
             print("Enter address:")
-            guard let address = readLine(), !address.trimmingCharacters(in: .whitespaces).isEmpty else {
-                print("Invalid address!")
+            let address : String = readLine()!
+            if(!utils.validateInput(address)){
                 continue
             }
 
