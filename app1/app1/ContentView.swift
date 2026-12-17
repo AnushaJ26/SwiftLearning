@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var showAlert = false
     @State private var selectedDOB = Date()
     
+    
     var body: some View {
         NavigationSplitView{
             List{
@@ -25,6 +26,7 @@ struct ContentView: View {
                 DatePicker(
                     "Date of Birth",
                     selection: $selectedDOB,
+                    in: ...Date(),
                     displayedComponents: .date
                 )
                 ForEach(items){ item in
