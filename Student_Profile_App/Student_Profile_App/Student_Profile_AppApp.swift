@@ -13,5 +13,6 @@ struct Student_Profile_AppApp: App {
         WindowGroup {
             ContentView()
         }
+        
     }
 }
