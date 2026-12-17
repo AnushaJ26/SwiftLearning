@@ -15,11 +15,18 @@ struct ContentView: View {
     
     
     @State private var newItemTitle=""
+    @State private var showAlert = false
+    @State private var selectedDOB = Date()
     
     var body: some View {
         NavigationSplitView{
             List{
-                TextField("Enter item name",text:$newItemTitle)
+                TextField("Enter name",text:$newItemTitle)
+                DatePicker(
+                    "Date of Birth",
+                    selection: $selectedDOB,
+                    displayedComponents: .date
+                )
                 ForEach(items){ item in
 //                    NavigationLink{
 //                    Text("Item at \(item.timestamp, format:Date.FormatStyle(date:.numeric,time:.standard))")
@@ -34,7 +41,10 @@ struct ContentView: View {
                             Text(item.title)
                                 .font(.headline)
 
-                            Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+                            Text("DOB: \(item.dob, format: .dateTime.day().month().year())")
+                                .font(.subheadline)
+
+                            Text("Created: \(item.timestamp, format: .dateTime)")
                                 .font(.caption)
                         }
                     }
@@ -54,17 +64,23 @@ struct ContentView: View {
         } detail:{
             Text("select an item")
         }
+        .alert("Validation Error", isPresented: $showAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Item name can't be empty!")
+        }
     }
     
     private func addItem() {
         let trimmedTitle = newItemTitle.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedTitle.isEmpty else {
+            showAlert = true
             return
         }
 
         withAnimation {
-            let newItem = Item(title: trimmedTitle, timestamp: Date())
+            let newItem = Item(title: trimmedTitle,dob:selectedDOB, timestamp: Date())
             modelContext.insert(newItem)
             newItemTitle = ""
         }
