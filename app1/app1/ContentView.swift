@@ -17,6 +17,16 @@ struct ContentView: View {
     @State private var newItemTitle=""
     @State private var showAlert = false
     @State private var selectedDOB = Date()
+    @State private var selectedDesignation = "Developer"
+    
+    private let designations = [
+        "Developer",
+        "Designer",
+        "Tester",
+        "Manager",
+        "Data Analyst",
+        "Team Lead"
+    ]
     
     
     var body: some View {
@@ -29,6 +39,13 @@ struct ContentView: View {
                     in: ...Date(),
                     displayedComponents: .date
                 )
+                Picker("Designation", selection: $selectedDesignation) {
+                    ForEach(designations, id: \.self) { designation in
+                        Text(designation)
+                            .tag(designation)
+                    }
+                }
+                .pickerStyle(.wheel)
                 ForEach(items){ item in
 //                    NavigationLink{
 //                    Text("Item at \(item.timestamp, format:Date.FormatStyle(date:.numeric,time:.standard))")
@@ -44,6 +61,10 @@ struct ContentView: View {
                                 .font(.headline)
 
                             Text("DOB: \(item.dob, format: .dateTime.day().month().year())")
+                                .font(.subheadline)
+                            
+                            
+                            Text("Designation: \(item.designation)")
                                 .font(.subheadline)
 
                             Text("Created: \(item.timestamp, format: .dateTime)")
@@ -82,7 +103,12 @@ struct ContentView: View {
         }
 
         withAnimation {
-            let newItem = Item(title: trimmedTitle,dob:selectedDOB, timestamp: Date())
+            let newItem = Item(
+                title: trimmedTitle,
+                dob: selectedDOB,
+                designation: selectedDesignation,
+                timestamp: Date()
+            )
             modelContext.insert(newItem)
             newItemTitle = ""
         }
